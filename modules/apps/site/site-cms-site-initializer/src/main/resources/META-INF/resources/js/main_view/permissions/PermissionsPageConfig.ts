@@ -12,11 +12,19 @@ export type DefaultSection = 'contents' | 'files' | 'subfolders';
 
 export const OWN_PERMISSIONS = 'own-permissions';
 
+export interface DefaultPermissionsSource {
+	classExternalReferenceCode: string;
+	className: string;
+	name: string;
+}
+
 export interface PermissionsSection {
 	actions: Action[];
+	defaultValuesOrigin?: string;
 	description?: string;
 	key: string;
 	label: string;
+	loadDefaultValues?: () => Promise<RoleSelectedActions>;
 	loadValues?: () => Promise<RoleSelectedActions>;
 }
 

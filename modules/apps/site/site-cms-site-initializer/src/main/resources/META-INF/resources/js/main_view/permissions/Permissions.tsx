@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later OR LicenseRef-Liferay-DXP-EULA-2.0.0-2023-06
  */
 
+import ClayAlert from '@clayui/alert';
 import ClayButton from '@clayui/button';
 import ClayLayout from '@clayui/layout';
 import {ClayVerticalNav} from '@clayui/nav';
@@ -17,9 +18,14 @@ import {
 	RoleSelectedActions,
 } from '../default_permission/DefaultPermissionTypes';
 import PermissionsMatrix from './PermissionsMatrix';
-import {DefaultSection, OWN_PERMISSIONS} from './PermissionsPageConfig';
+import {
+	DefaultPermissionsSource,
+	DefaultSection,
+	OWN_PERMISSIONS,
+} from './PermissionsPageConfig';
 import PermissionsSectionHeader from './PermissionsSectionHeader';
 import getPermissionsPageConfig from './getPermissionsPageConfig';
+import permissionsMatchDefaults from './permissionsMatchDefaults';
 
 import './Permissions.scss';
 
@@ -28,6 +34,7 @@ interface PermissionsProps {
 	backURL: string;
 	className: string;
 	classPK: number;
+	defaultPermissionsSource?: DefaultPermissionsSource;
 	defaultSections: DefaultSection[];
 	roles: Role[];
 }
@@ -37,11 +44,15 @@ export default function Permissions({
 	backURL,
 	className,
 	classPK,
+	defaultPermissionsSource,
 	defaultSections,
 	roles,
 }: PermissionsProps) {
 	const [activeSectionKey, setActiveSectionKey] =
 		useState<string>(OWN_PERMISSIONS);
+	const [defaultValues, setDefaultValues] = useState<
+		Record<string, RoleSelectedActions>
+	>({});
 	const [failedSectionKeys, setFailedSectionKeys] = useState<string[]>([]);
 	const [values, setValues] = useState<Record<string, RoleSelectedActions>>(
 		{}
@@ -55,14 +66,37 @@ export default function Permissions({
 				actions,
 				className,
 				classPK,
+				defaultPermissionsSource,
 				defaultSections,
 			}),
-		[actions, className, classPK, defaultSections]
+		[actions, className, classPK, defaultPermissionsSource, defaultSections]
 	);
 
 	const activeSection =
 		sections.find((section) => section.key === activeSectionKey) ||
 		sections[0];
+
+	const activeDefaultValues = defaultValues[activeSection.key];
+	const activeValues = values[activeSection.key];
+
+	const defaultValuesInfo =
+		activeDefaultValues && activeSection.defaultValuesOrigin && activeValues
+			? {
+					match: permissionsMatchDefaults({
+						actions: activeSection.actions,
+						defaultValues: activeDefaultValues,
+						roles,
+						values: activeValues,
+					})
+						? Liferay.Language.get(
+								'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+							)
+						: Liferay.Language.get(
+								'these-permissions-are-only-applied-to-this-folder-and-differ-from-the-defaults'
+							),
+					origin: activeSection.defaultValuesOrigin,
+				}
+			: null;
 
 	useEffect(() => {
 		const {key} = activeSection;
@@ -83,13 +117,23 @@ export default function Permissions({
 		);
 
 		activeSection
+			.loadDefaultValues?.()
+			.then((loadedDefaultValues) =>
+				setDefaultValues((previousDefaultValues) => ({
+					...previousDefaultValues,
+					[key]: loadedDefaultValues,
+				}))
+			)
+			.catch(() => {});
+
+		activeSection
 			.loadValues()
-			.then((loadedValues) =>
+			.then((loadedValues) => {
 				setValues((previousValues) => ({
 					...previousValues,
 					[key]: loadedValues,
-				}))
-			)
+				}));
+			})
 			.catch((error: Error) => {
 				requestedSectionKeysRef.current.delete(key);
 
@@ -145,9 +189,31 @@ export default function Permissions({
 					<ClayLayout.Col className="col-md px-4 py-4" sm={12}>
 						<ClayLayout.ContainerFluid size="xxl">
 							<PermissionsSectionHeader
-								description={activeSection.description}
 								label={activeSection.label}
 							/>
+
+							{(activeSection.description ||
+								defaultValuesInfo) && (
+								<ClayAlert
+									className="mb-3"
+									displayType="info"
+									variant="feedback"
+								>
+									{[
+										defaultValuesInfo?.match ??
+											activeSection.description,
+										defaultValuesInfo?.origin,
+									]
+										.filter(Boolean)
+										.map((text, index) => (
+											<React.Fragment key={index}>
+												{index > 0 && ' '}
+
+												<span>{text}</span>
+											</React.Fragment>
+										))}
+								</ClayAlert>
+							)}
 
 							{!failedSectionKeys.includes(activeSection.key) && (
 								<PermissionsMatrix
