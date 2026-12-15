@@ -280,7 +280,9 @@ describe('Permissions', () => {
 
 		expect(
 			(
-				await screen.findByText('these-permissions-are-only-applied-to-this-folder-and-match-the-defaults')
+				await screen.findByText(
+					'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+				)
 			).closest('.alert-info')
 		).toBeInTheDocument();
 		expect(
@@ -326,18 +328,24 @@ describe('Permissions', () => {
 			name: 'Space',
 		});
 
-		await screen.findByText('these-permissions-are-only-applied-to-this-folder-and-match-the-defaults');
+		await screen.findByText(
+			'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+		);
 
 		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
 
 		expect(
-			screen.getByText('these-permissions-are-only-applied-to-this-folder-and-differ-from-the-defaults')
+			screen.getByText(
+				'these-permissions-are-only-applied-to-this-folder-and-differ-from-the-defaults'
+			)
 		).toBeInTheDocument();
 
 		await userEvent.click(_getCheckbox('Space Member', 'UPDATE'));
 
 		expect(
-			screen.getByText('these-permissions-are-only-applied-to-this-folder-and-match-the-defaults')
+			screen.getByText(
+				'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+			)
 		).toBeInTheDocument();
 	});
 
@@ -359,10 +367,14 @@ describe('Permissions', () => {
 		await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
 
 		expect(
-			screen.queryByText('these-permissions-are-only-applied-to-this-folder-and-match-the-defaults')
+			screen.queryByText(
+				'these-permissions-are-only-applied-to-this-folder-and-match-the-defaults'
+			)
 		).not.toBeInTheDocument();
 		expect(
-			screen.queryByText('these-permissions-are-only-applied-to-this-folder-and-differ-from-the-defaults')
+			screen.queryByText(
+				'these-permissions-are-only-applied-to-this-folder-and-differ-from-the-defaults'
+			)
 		).not.toBeInTheDocument();
 		expect(openToast).not.toHaveBeenCalled();
 	});
