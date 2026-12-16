@@ -124,7 +124,9 @@ export default function Permissions({
 					[key]: loadedDefaultValues,
 				}))
 			)
-			.catch(() => {});
+			.catch((error) => {
+				console.error(error);
+			});
 
 		activeSection
 			.loadValues()
