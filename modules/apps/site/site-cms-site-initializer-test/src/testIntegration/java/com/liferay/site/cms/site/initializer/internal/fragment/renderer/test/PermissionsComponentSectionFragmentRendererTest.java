@@ -138,19 +138,19 @@ public class PermissionsComponentSectionFragmentRendererTest {
 			ObjectEntryFolder.class.getName(), props.get("className"));
 		Assert.assertEquals(
 			objectEntryFolder.getObjectEntryFolderId(), props.get("classPK"));
+
+		Group group = _groupLocalService.getGroup(_depotEntry.getGroupId());
+
 		Assert.assertEquals(
 			HashMapBuilder.<String, Object>put(
-				"classExternalReferenceCode",
-				() -> {
-					Group group = _groupLocalService.getGroup(
-						_depotEntry.getGroupId());
-
-					return group.getExternalReferenceCode();
-				}
+				"classExternalReferenceCode", group.getExternalReferenceCode()
 			).put(
 				"className", DepotEntry.class.getName()
+			).put(
+				"name", group.getDescriptiveName(LocaleUtil.getDefault())
 			).build(),
 			props.get("defaultPermissionsSource"));
+
 		Assert.assertEquals(
 			Arrays.asList("subfolders", "contents"),
 			props.get("defaultSections"));

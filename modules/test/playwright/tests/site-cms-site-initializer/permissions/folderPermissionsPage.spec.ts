@@ -48,11 +48,13 @@ test(
 			await page.goto(permissionsURL);
 
 			await expect(
-				page.getByText('These permissions match the defaults.')
+				page.getByText(
+					'These permissions are only applied to this folder and match the defaults.'
+				)
 			).toBeVisible();
 			await expect(
 				page.getByText(
-					`This folder got its permissions from ${parentObjectEntryFolder.title} when it was created, moved, or last applied. Changes to the parent do not affect it.`
+					`This folder got its permissions from the folder ${parentObjectEntryFolder.title} when it was created, moved, or last applied. Changes to the parent do not affect it.`
 				)
 			).toBeVisible();
 		});
@@ -75,7 +77,9 @@ test(
 			await page.goto(permissionsURL);
 
 			await expect(
-				page.getByText('These permissions differ from the defaults.')
+				page.getByText(
+					'These permissions are only applied to this folder and differ from the defaults.'
+				)
 			).toBeVisible();
 		});
 	}
