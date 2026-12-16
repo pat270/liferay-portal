@@ -43,8 +43,8 @@ export default class FolderOwnPermissionSection implements PermissionsSection {
 	);
 	readonly key = OWN_PERMISSIONS;
 	readonly label = Liferay.Language.get('this-folder');
-	readonly loadDefaultValues?: () => Promise<RoleSelectedActions>;
 
+	private readonly defaultPermissionsSource?: DefaultPermissionsSource;
 	private readonly objectEntryFolderId: number;
 
 	constructor(
@@ -53,27 +53,35 @@ export default class FolderOwnPermissionSection implements PermissionsSection {
 		defaultPermissionsSource?: DefaultPermissionsSource
 	) {
 		this.actions = actions[DefaultAssetTypes.OBJECT_ENTRY_FOLDERS] || [];
+		this.defaultPermissionsSource = defaultPermissionsSource;
 		this.objectEntryFolderId = objectEntryFolderId;
 
 		if (defaultPermissionsSource) {
 			this.defaultValuesOrigin = getDefaultValuesOrigin(
 				defaultPermissionsSource
 			);
-			this.loadDefaultValues = async () => {
-				const {defaultPermissions} =
-					await CMSDefaultPermissionService.getObjectEntry({
-						classExternalReferenceCode:
-							defaultPermissionsSource.classExternalReferenceCode,
-						className: defaultPermissionsSource.className,
-					});
-
-				return (
-					JSON.parse(defaultPermissions)[
-						DefaultAssetTypes.OBJECT_ENTRY_FOLDERS
-					] || {}
-				);
-			};
 		}
+	}
+
+	async loadDefaultValues(): Promise<RoleSelectedActions> {
+		if (!this.defaultPermissionsSource) {
+			return {};
+		}
+
+		const {classExternalReferenceCode, className} =
+			this.defaultPermissionsSource;
+
+		const {defaultPermissions} =
+			await CMSDefaultPermissionService.getObjectEntry({
+				classExternalReferenceCode,
+				className,
+			});
+
+		return (
+			JSON.parse(defaultPermissions)[
+				DefaultAssetTypes.OBJECT_ENTRY_FOLDERS
+			] || {}
+		);
 	}
 
 	async loadValues(): Promise<RoleSelectedActions> {
